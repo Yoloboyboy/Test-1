@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Twin Veenendaal - tree placement & heat (prototype)</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="16" cy="12" r="9" fill="#2e7d32"/><rect x="14.5" y="17" width="3" height="11" rx="1" fill="#5d4037"/><circle cx="23" cy="8" r="4" fill="#f9a825"/></svg>
+      </div>
+      <div>
+        <div class="title" data-i18n="title"></div>
+        <div class="subtitle"><span data-i18n="subtitle"></span> <span class="badge proto" data-i18n="proto"></span></div>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="seg" id="areaSeg" role="group" aria-label="area">
+        <button data-area="stadspark" data-i18n="stadspark"></button>
+        <button data-area="valleistraat" data-i18n="valleistraat"></button>
+      </div>
+      <div class="seg" id="viewSeg" role="group">
+        <button data-display="2d" data-i18n="view2d"></button>
+        <button data-display="3d" data-i18n="view3d"></button>
+      </div>
+      <div class="seg" id="baSeg" role="group">
+        <button data-ba="before" data-i18n="before"></button>
+        <button data-ba="after" data-i18n="after"></button>
+      </div>
+      <button class="btn" id="exportBtn" data-i18n="export"></button>
+      <button class="btn lang" id="langBtn" data-i18n="lang" title="English / Nederlands"></button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="side left">
+      <section class="card">
+        <h3 data-i18n="tools"></h3>
+        <label class="lbl" data-i18n="size"></label>
+        <div class="seg small" id="sizeSeg">
+          <button data-size="small" data-i18n="small"></button>
+          <button data-size="medium" data-i18n="medium"></button>
+          <button data-size="large" data-i18n="large"></button>
+        </div>
+        <label class="lbl" for="speciesSel" data-i18n="species"></label>
+        <select id="speciesSel"></select>
+        <div class="seg small" id="modeSeg" style="margin-top:8px">
+          <button data-mode="place" data-i18n="mode_place"></button>
+          <button data-mode="move" data-i18n="mode_move"></button>
+          <button data-mode="delete" data-i18n="mode_delete"></button>
+        </div>
+        <div class="row gap">
+          <button class="btn sm" id="undoBtn" data-i18n="undo"></button>
+          <button class="btn sm ghost" id="clearBtn" data-i18n="clear"></button>
+        </div>
+        <label class="lbl"><span data-i18n="hour"></span>: <b id="hourVal"></b></label>
+        <input type="range" id="hourSl" min="8" max="20" step="1">
+        <label class="lbl"><span data-i18n="year"></span>: <b id="yearVal"></b></label>
+        <input type="range" id="yearSl" min="0" max="60" step="5">
+        <p class="hint" data-i18n="saved_trees"></p>
+      </section>
+
+      <section class="card">
+        <h3 data-i18n="layers"></h3>
+        <div id="layerList" class="checks"></div>
+        <label class="lbl" for="bmSel" data-i18n="basemap"></label>
+        <select id="bmSel">
+          <option value="none" data-i18n="bm_none"></option>
+          <option value="brt" data-i18n="bm_brt"></option>
+          <option value="photo" data-i18n="bm_photo"></option>
+        </select>
+      </section>
+
+      <section class="card">
+        <h3 data-i18n="data"></h3>
+        <div id="dataList" class="datalist"></div>
+        <div class="row gap"><button class="btn sm" id="refreshBtn" data-i18n="refresh"></button></div>
+        <div hidden><label class="lbl" for="impSel" data-i18n="import_as"></label>
+        <div class="row gap">
+          <select id="impSel">
+            <option value="trees" data-i18n="imp_trees"></option>
+            <option value="klic" data-i18n="imp_klic"></option>
+            <option value="lights" data-i18n="imp_lights"></option>
+            <option value="buildings" data-i18n="imp_buildings"></option>
+          </select>
+          <label class="btn sm file"><span data-i18n="import"></span><input type="file" id="impFile" accept=".geojson,.json,application/geo+json,application/json"></label>
+        </div>
+        <pre id="impReport" class="report hidden"></pre>
+        </div><button class="btn" id="manageData">Manage datasets / Gegevens beheren</button>
+        <p><a href="?offline=1">Offline workspace</a> · <a href="?demo=1&offline=1">Simulation demo</a> · <a href="?">Live open data</a></p>
+        <div id="notes" class="notes"></div>
+      </section>
+    </aside>
+
+    <section class="mapwrap">
+      <div id="banners"></div>
+      <div class="mapbox" id="mapbox">
+        <canvas id="map2d" aria-label="map"></canvas>
+        <canvas id="map3d" class="hidden" aria-label="3D view"></canvas>
+        <div class="view3dbar hidden" id="bar3d">
+          <label><input type="checkbox" id="ugChk"> <span data-i18n="underground"></span></label>
+          <button class="btn sm" id="reset3d" data-i18n="reset_view"></button>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div class="loading hidden" id="loading"><div class="spinner"></div><div id="loadingTxt"></div></div>
+      </div>
+    </section>
+
+    <aside class="side right">
+      <section class="card" id="spotCard">
+        <h3 data-i18n="spot"></h3>
+        <div id="spot"><p class="hint" data-i18n="spot_hint"></p></div>
+      </section>
+      <section class="card">
+        <h3><span data-i18n="summary"></span> <span class="badge model" data-i18n="indicative"></span></h3>
+        <div id="summary"></div>
+      </section>
+      <section class="card">
+        <h3 data-i18n="hot_list"></h3>
+        <div id="hotList"></div>
+      </section>
+      <details class="card" id="rulesCard">
+        <summary><h3 data-i18n="rules"></h3></summary>
+        <p class="hint warn" data-i18n="rules_note"></p>
+        <div id="rules"></div>
+        <button class="btn sm ghost" id="resetRules" data-i18n="reset_rules"></button>
+      </details>
+      <details class="card">
+        <summary><h3 data-i18n="explain"></h3></summary>
+        <p class="hint" data-i18n="explain_txt"></p>
+        <div id="litList"></div>
+      </details>
+    </aside>
+  </main>
+</div>
+
+<dialog id="datasetsDialog">
+<h2>Dataset management / Gegevens beheren</h2>
+<p>Local processing. Originals remain on this computer. Choose the study area in the main view first.</p>
+<p id="converterStatus"></p>
+<form id="datasetForm">
+<label>File <input type="file" id="datasetFile" accept=".dwg,.dxf,.geojson,.json,.csv" required></label>
+<label>Category <select id="datasetCategory"><option value="klic">KLIC utilities</option><option value="trees">Trees</option><option value="buildings">Buildings</option><option value="lights">Streetlights</option><option value="surfaces">Surfaces</option></select></label>
+<label>Source organization <input id="datasetSource" required placeholder="Municipality / survey provider"></label>
+<label>Source CRS <select id="datasetCrs"><option value="">File declaration / GeoJSON standard</option><option>EPSG:28992</option><option>EPSG:4326</option><option>EPSG:3857</option></select></label>
+<label>Value origin <select id="datasetOrigin"><option>unknown</option><option>measured</option><option>derived</option><option>estimated</option><option>simulated</option></select></label>
+<label>Usage restrictions <input id="datasetRestrictions" placeholder="Local project use only"></label>
+<details><summary>Field mapping, units and CAD layers</summary>
+<p>Map internal names to source columns. Heights/crowns/depths use metres; trunk diameter uses cm. Missing fields stay unknown. Preview lists source columns and CAD layers.</p>
+<label>Field mapping (JSON) <textarea id="datasetMapping" rows="3" placeholder='{"tree_height_m":"boomhoogte","tree_species":"soort"}'>{}</textarea></label>
+<label>CAD layer → utility type (JSON) <textarea id="datasetLayers" rows="3" placeholder='{"GAS":"gas","WATER":"water"}'>{}</textarea></label>
+<p>Types: electricity, telecom, gas, water, sewer, heat, hv, unknown. Unmapped layers stay unknown.</p>
+<label>CSV X column <input id="datasetX" value="x"></label><label>CSV Y column <input id="datasetY" value="y"></label>
+</details>
+<label><input type="checkbox" id="datasetConfirmed" required> I checked the source CRS and mapped units. CAD must use RD coordinates in metres.</label>
+<button class="btn" type="submit">Validate and preview</button>
+</form>
+<pre id="datasetPreview">No preview yet.</pre>
+<button class="btn" id="datasetCommit" disabled>Confirm preparation and replace this category</button>
+<h3>Dataset versions</h3><div id="datasetList"></div>
+<button class="btn" id="closeDatasets">Close</button>
+</dialog>
+<!-- Print / PDF report (filled on export) -->
+<div id="report" class="print-only"></div>
+
+<script src="js/geo.js"></script>
+<script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/data.js"></script>
+<script src="js/model.js"></script>
+<script src="js/map2d.js"></script>
+<script src="js/view3d.js"></script>
+<script src="js/report.js"></script>
+<script src="js/realdata.js"></script>
+<script src="js/app.js"></script>
+<script src="js/datasets.js"></script>
+</body>
+</html>

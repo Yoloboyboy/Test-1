@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+for(const f of ['geo','config','i18n','data','model','realdata'])require('../js/'+f+'.js');
+const D=globalThis.DT;
+const area=D.emptyArea({id:'stadspark',bbox:[167000,447580,167020,447600]});
+D.data.fillExamples(area,D.config.areas.stadspark);
+assert.equal(area.trees.length,0);assert.equal(area.klic.length,0);
+D.model.build(area);assert(Number.isNaN(area._R.gw[0]));
+const result=D.model.evaluate(area,167010,447590,'medium',[]);
+assert.equal(result.level,'orange');assert.equal(result.info.utilityDistanceM,null);
+const heat=D.model.heat(area,{hour:15});assert([...heat.score].every(Number.isNaN));
+D.applyDatasets(area,[{metadata:{id:'test',category:'trees',value_origin:'unknown'},data:{features:[{geometry:{type:'Point',coordinates:[167010,447590]},properties:{tree_height_m:null,crown_diameter_m:null,tree_species:null}}]}}]);
+assert.equal(area.trees[0].h,null);assert.equal(area.trees[0].crown,null);
+console.log('Real-data model: unknowns, no invented objects, no heat output, conservative verdict PASS');
