@@ -15,6 +15,7 @@ from werkzeug.exceptions import HTTPException
 from .pipeline import prepare, AREAS
 from .analysis import canopy_metrics
 from .public_data import fetch_public
+from .bundled import effective_datasets, tree_default
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -132,7 +133,7 @@ def create_app(data_dir=None):
 
     @app.get('/api/datasets')
     def datasets():
-        return jsonify(list(read_catalog().values()))
+        return jsonify([*[tree_default(a)['metadata'] for a in AREAS], *read_catalog().values()])
 
     @app.get('/api/areas/<area>')
     def area_data(area):
@@ -141,7 +142,7 @@ def create_app(data_dir=None):
         for entry in read_catalog().values():
             if entry['area'] == area and entry['status'] == 'active':
                 result.append({'metadata': entry, 'data': json.loads((dataset_path(entry['id']) / 'processed.json').read_text())})
-        return jsonify(result)
+        return jsonify(effective_datasets(area,result))
 
     @app.get('/api/analysis/<area>')
     def analysis(area):
@@ -150,7 +151,7 @@ def create_app(data_dir=None):
         for entry in read_catalog().values():
             if entry['area']==area and entry['status']=='active':
                 active.append({'metadata':entry,'data':json.loads((dataset_path(entry['id'])/'processed.json').read_text())})
-        return jsonify(canopy_metrics(active,area))
+        return jsonify(canopy_metrics(effective_datasets(area,active),area))
 
     @app.delete('/api/datasets/<identifier>')
     def remove(identifier):

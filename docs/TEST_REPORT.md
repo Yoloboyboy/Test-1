@@ -1,3 +1,19 @@
+## Bundled-tree release — 2026-12-02
+- Python: 14 tests passed, including original preparation/security checks, source
+  counts, excluded owner field, mapped attributes, bounding rectangles, unknown
+  canopy, default/override/deactivation behavior and restart persistence.
+- Node real-data model checks passed.
+- Chromium UI smoke passed: 695 default Stadspark records on fresh offline start,
+  synthetic replacement, 277 Valleistraat defaults, area isolation, reload,
+  restoration of 695 trees, 2D/3D and synthetic DXF import. No page errors.
+- Offline startup observed 0.23 s in this environment, not a laptop guarantee.
+- One dependency warning from the environment's anyio pytest plugin; no test failure.
+- This run does not validate survey accuracy, live PDOK availability, actual Windows
+  startup or real binary DWG conversion. The inventory includes stumps; no living-
+  tree filter or new detailed tree information panel was implemented.
+
+Previous test history follows.
+
 # Iteration 2 validation — 1 December 2026
 
 Tests use deliberately synthetic fixtures, never claimed municipal observations.

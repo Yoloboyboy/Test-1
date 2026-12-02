@@ -15,6 +15,7 @@ def sources():
         if not path.is_file():continue
         rel=path.relative_to(ROOT)
         if len(rel.parts)==1 and rel.name in TOP:yield path
+        elif rel.as_posix() in {'data/trees/bomen.geojson.gz','data/trees/stadspark.json','data/trees/valleistraat.json','data/trees/metadata.json','data/trees/README.md'}:yield path
         elif rel.parts[0] in ALLOWED and path.suffix in ALLOWED[rel.parts[0]] and '__pycache__' not in rel.parts:yield path
 
 if __name__=='__main__':

@@ -1,5 +1,5 @@
 """Optional UI smoke test. pip install playwright; playwright install chromium.
-Uses synthetic fixtures and a temporary private store, never municipal data.
+Uses bundled public trees plus synthetic uploads and a temporary private store.
 Set DTV_CHROMIUM to a known local Chromium executable when required.
 """
 import json
@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory() as temp:
         start=time.perf_counter();page.goto('http://127.0.0.1:8765/?offline=1')
         page.wait_for_function('window.DT && DT.state.area && !DT.state.busy')
         print('Offline startup seconds',round(time.perf_counter()-start,2))
-        assert page.evaluate('DT.realMode && DT.state.area.trees.length===0')
+        assert page.evaluate('DT.realMode && DT.state.area.trees.length===695')
         page.click('#manageData');page.wait_for_selector('#converterStatus:has-text("converter")')
         fixture=Path(temp)/'synthetic.geojson'
         fixture.write_text(json.dumps({'type':'FeatureCollection','features':[
@@ -39,13 +39,13 @@ with tempfile.TemporaryDirectory() as temp:
         page.click('#closeDatasets');page.click('[data-display="3d"]');page.screenshot(path=str(Path(temp)/'3d.png'))
         page.click('[data-display="2d"]');page.click('[data-area="valleistraat"]')
         page.wait_for_function('!DT.state.busy && DT.state.area.id==="valleistraat"')
-        assert page.evaluate('DT.state.area.trees.length===0')
+        assert page.evaluate('DT.state.area.trees.length===277')
         page.click('[data-area="stadspark"]');page.wait_for_function('!DT.state.busy && DT.state.area.id==="stadspark"')
         assert page.evaluate('DT.state.area.trees.length===1')
         page.reload();page.wait_for_function('!DT.state.busy && DT.state.area')
         assert page.evaluate('DT.state.area.trees.length===1')
         page.click('#manageData');page.get_by_role('button',name='Deactivate',exact=True).click()
-        page.wait_for_function('DT.state.area.trees.length===0 && !DT.state.busy')
+        page.wait_for_function('DT.state.area.trees.length===695 && !DT.state.busy')
         # CAD UI path: generate a labelled synthetic DXF, never a real utility asset.
         import ezdxf
         drawing=ezdxf.new();drawing.units=6

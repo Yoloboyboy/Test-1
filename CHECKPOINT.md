@@ -1,3 +1,59 @@
+# CHECKPOINT 05 — bundled real trees, 2026-12-02
+
+This section supersedes earlier tree-data gaps below. Repository: Yoloboyboy/Test-1.
+
+## Completed tasks
+- Inspected 31,335 source records and supplied Excel field dictionary.
+- Bundled sanitized full GeoJSON plus 695 Stadspark and 277 Valleistraat RD records.
+- Default trees load automatically; private uploads override per area. Deactivation
+  restores bundled defaults. Map and canopy analysis use the same effective data.
+- Mapped species for existing tooltip; retained year/size/risk/source attributes.
+- Documented source limitations and future enrichment options. Recovery ZIP 04 saved.
+
+## Created and modified files
+Created: backend/bundled.py, scripts/bundle_trees.py, tests/test_bundled.py,
+data/trees/{bomen.geojson.gz,stadspark.json,valleistraat.json,metadata.json,README.md}.
+Modified: backend/server.py, js/realdata.js, js/app.js, scripts/checkpoint.py,
+tests/test_pipeline.py, tests/browser_smoke.py, README.md, AGENTS.md, CHECKPOINT.md,
+docs/ARCHITECTURE.md, docs/SOURCE_REGISTER.md, docs/TEST_REPORT.md.
+
+## Technical decisions
+- Owner field f9 removed from all shared outputs. User explicitly authorized tree
+  distribution; no independent open-data licence asserted. Repository stays private.
+- Release data separate from private catalog; upgrades do not erase local uploads.
+- Preserve source records/IDs and stumps. Classes remain text, exact dimensions null.
+- No UI enrichment project, AHN processing or living-tree filtering added here.
+- Full inventory compressed for recovery; only small area subsets loaded at runtime.
+
+## Completed tests and results
+14 pytest tests passed; Node model checks passed; Chromium workflow passed with
+fresh defaults, area switching, upload replacement, reload, deactivation and DXF.
+No page errors. Environment plugin emits one pytest deprecation warning.
+
+## Known bugs and limitations
+No new failing regression. Inventory is not guaranteed complete/current: it contains
+938 stumps across the full dataset. No crown measurements, almost no trunk classes,
+height only categories. Survey date/accuracy unknown. See earlier DWG/model limits.
+
+## Remaining tasks
+No remaining implementation tasks for this request. Release destinations: GitHub main
+and DigitalTwinVeenendaal-bundled-trees.zip; verify their delivery receipts when resuming.
+Future: optional detailed tree panel, current measurements, validated living-tree
+classification and actual DWG testing. No user input needed for this release.
+
+## Resuming
+Read README and data/trees/README.md; install requirements-dev.txt. Run python run.py
+(or launcher). Offline workspace also has defaults. Existing local tree uploads
+remain active; deactivate them to see release data. Run python -m pytest -q,
+node tests/test_realdata.cjs and python -m tests.browser_smoke before publishing.
+To rebuild release data use scripts/bundle_trees.py after reviewing its schema/date
+assumptions. Never add private uploads to Git/ZIP. Use scripts/checkpoint.py for ZIPs.
+Verify remote branch state before writes; do not force-push. Checkpoint 04 is the
+intermediate build; 05/final is the tested bundled-tree release.
+
+---
+Historical checkpoint (2026-12-01), retained for context:
+
 # CHECKPOINT — iteration 2 data foundation
 
 Updated: 2026-12-01. Read this first when resuming.

@@ -269,6 +269,7 @@
     sel.innerHTML = `<option value="">-</option>` + list.map(s => `<option value="${s.id}" ${s.id === state.species ? 'selected' : ''}>${esc(DT.lang === 'nl' ? s.nl : s.name)}</option>`).join('');
   }
   function srcBadge(src) {
+    if (src === 'bundled') return '<span class="badge real">Bundled tree inventory</span>';
     const real = { bgt: 'src_bgt', '3dbag': 'src_3dbag', osm: 'src_osm' };
     if (real[src]) return `<span class="badge real">${DT.t('d_real')}: ${DT.t(real[src])}</span>`;
     if (src === 'import') return `<span class="badge imp">${DT.t('d_import')}</span>`;

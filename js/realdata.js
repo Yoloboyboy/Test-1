@@ -18,7 +18,7 @@
     for (const {metadata: meta, data} of datasets) {
       const list = [];
       for (const f of data.features) {
-        const p = f.properties, g = f.geometry, common = {src:'import', datasetId:meta.id, attributes:p, valueOrigin:meta.value_origin};
+        const p = f.properties, g = f.geometry, common = {src:meta.status==='bundled'?'bundled':'import', datasetId:meta.id, attributes:p, valueOrigin:meta.value_origin};
         if (meta.category === 'trees') list.push({...common, x:g.coordinates[0], y:g.coordinates[1], h:p.tree_height_m, crown:p.crown_diameter_m, species:p.tree_species || ''});
         if (meta.category === 'lights') list.push({...common, x:g.coordinates[0], y:g.coordinates[1]});
         if (meta.category === 'klic') for (const coords of g.type === 'LineString' ? [g.coordinates] : g.coordinates)
@@ -28,7 +28,7 @@
           else list.push({...common, rings, cls:D.CLS[p.surface_class], mat:p.material, label:p.surface_class});
         }
       }
-      area[meta.category] = list; area.sources[meta.category] = 'import';
+      area[meta.category] = list; area.sources[meta.category] = meta.status==='bundled'?'bundled':'import';
     }
   };
   DT.loadDatasets = async function (area) {

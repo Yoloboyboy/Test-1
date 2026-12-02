@@ -98,18 +98,18 @@ def test_transaction_replace_remove_and_restart(tmp_path):
     def preview(data=payload):
         return client.post('/api/preview',headers=headers,data={'file':(io.BytesIO(data),'tree.geojson'),'options':json.dumps(options())})
     first=preview().json
-    assert client.get('/api/areas/stadspark').json==[]
+    assert len(client.get('/api/areas/stadspark').json[0]['data']['features'])==695
     commit=lambda id:client.post(f'/api/datasets/{id}/commit',headers=headers,json={'confirm':True})
     assert commit(first['id']).status_code==200
     assert preview(b'invalid').status_code==400
     assert client.get('/api/areas/stadspark').json[0]['metadata']['id']==first['id']
     second=preview().json;commit(second['id'])
     assert len(client.get('/api/areas/stadspark').json)==1
-    assert client.get('/api/areas/valleistraat').json==[]
+    assert len(client.get('/api/areas/valleistraat').json[0]['data']['features'])==277
     restarted=create_app(tmp_path/'private').test_client()
     assert restarted.get('/api/areas/stadspark').json[0]['metadata']['id']==second['id']
     assert client.delete('/api/datasets/'+second['id'],headers=headers).status_code==200
-    assert client.get('/api/areas/stadspark').json==[]
+    assert len(client.get('/api/areas/stadspark').json[0]['data']['features'])==695
     assert (tmp_path/'private'/first['id']/'original.geojson').read_bytes()==payload
 
 

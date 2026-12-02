@@ -1,3 +1,16 @@
+## Bundled-tree addition (2026-12-02)
+backend/bundled.py reads immutable release defaults from data/trees. The effective
+area and analysis endpoints use an active private trees upload if present, otherwise
+the bundled trees. This selection is shared by map and canopy analysis, avoiding
+mixed/default duplicate records. The private catalog is never seeded or overwritten.
+The dataset listing includes read-only bundled metadata. Source arrays are cached
+in process and must not be mutated; restart the server after changing release data.
+js/realdata.js tags default records as bundled; the data badge labels them separately.
+Source names/properties are displayed as text, not executable markup.
+scripts/bundle_trees.py builds the two RD subsets and sanitized compressed full
+inventory. scripts/checkpoint.py explicitly allows only these shared data paths.
+See data/trees/README.md. Older design notes below predate this addition.
+
 # Architecture and developer handover
 
 ## Boundaries

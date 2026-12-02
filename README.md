@@ -3,8 +3,8 @@
 Existing JavaScript 2D/3D viewer, extended with a **local Python dataset service**.
 Default mode uses available real data and leaves missing data unknown. This is a
 working preparation and spatial-screening prototype, **not planting approval or a
-validated heat model**. No actual municipal tree inventory or KLIC DWG was supplied
-with the original project; their integration must still be checked with real files.
+validated heat model**. The supplied Veenendaal tree inventory is now bundled.
+Actual KLIC DWG conversion still requires verification with the real delivery.
 
 ## Start on Windows
 1. Install Python 3.11 or newer from python.org (include the Python launcher).
@@ -17,6 +17,21 @@ then `python run.py`. Opening index.html alone cannot process DWG or save datase
 This release is local software, not a hosted website/link that works without setup.
 The original browser code remains JavaScript because browsers run that directly;
 Python handles GIS preparation, storage and derived canopy calculations.
+
+## Trees included automatically
+The release includes 31,335 source tree records, with **695 in Stadspark** and
+**277 in Valleistraat**. Start normally with the launcher: no tree upload is needed.
+Defaults work in both the live view and offline workspace; demo mode stays simulated.
+The data badge reads **Bundled tree inventory**. Existing local tree uploads keep
+priority. To use the bundled trees instead, deactivate the active Trees upload in
+Manage datasets. To use newer data, upload it there as before; it replaces trees
+only in the selected area. Deactivation restores the bundled inventory.
+
+Species are mapped for the existing hover tooltip. Planting years and height
+classes are retained for future features. Height classes are not exact heights;
+no crown sizes are supplied, so trees remain symbolic points in 3D. The source
+includes stumps; counts are inventory records, not verified living-tree totals.
+See [tree data documentation](data/trees/README.md) for all fields and limitations.
 
 ## Import KLIC DWG
 1. Install [ODA File Converter](https://www.opendesign.com/guestfiles/oda_file_converter)
@@ -76,7 +91,8 @@ Version metadata and originals remain available locally for recovery.
 
 ## Privacy and GitHub
 Source: private repository [Yoloboyboy/Test-1](https://github.com/Yoloboyboy/Test-1).
-No actual KLIC/tree uploads belong in that repository. Private imported files are
+The explicitly authorized tree inventory is included, with owner names removed.
+Future private uploads and KLIC files do not belong in the repository. Imported files are
 stored outside this source folder at `~/.digital-twin-veenendaal` (under your home
 folder on Windows too). Override with `DTV_DATA_DIR` if needed. The service listens
 only on your computer. It does not send CAD files to a converter website.
@@ -96,5 +112,5 @@ service publicly without a separate authentication/security design.
 - Optional UI test: install Playwright + Chromium; `python -m tests.browser_smoke`.
   Set `DTV_CHROMIUM` to your installed Chromium executable if needed.
 
-Archive downloads are source-only checkpoints. The original demonstration notes are
+Archive downloads include source code and this authorized bundled tree inventory. The original demonstration notes are
 preserved under docs/legacy; they describe iteration 1, not current validation status.

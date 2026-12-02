@@ -1,3 +1,10 @@
+## Update 2026-12-02: supplied tree inventory
+The supplied bomen.geojson and Excel dictionary have now been inspected. This
+release bundles 31,335 sanitized records and serves 695/277 for Stadspark/Valleistraat.
+Species, planting year, height categories, risk and future-expectation classes are
+available. Exact height/crown measurements remain missing. See data/trees/README.md.
+Previous notes below describe what was available before this delivery.
+
 # Source register — checked 1 December 2026
 
 Documentation availability is distinct from a successful full-area download. Source

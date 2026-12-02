@@ -19,3 +19,5 @@ Preserve the custom JS canvas frontend. Python handles validated local data.
   and tests together. Preserve source attributes, CRS, original bytes and provenance.
 - GitHub repository: Yoloboyboy/Test-1 (private). Read branch state before writes;
   preserve unrelated future changes. Do not force-push.
+
+Exception authorized 2026-12-02: data/trees contains the shared tree inventory with f9 owner names removed. Include this data in source ZIPs/Git. New user uploads remain private.
